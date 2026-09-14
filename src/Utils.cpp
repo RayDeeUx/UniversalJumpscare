@@ -116,11 +116,14 @@ namespace Utils {
 		manager->currentImage = std::filesystem::path{};
 		manager->currentAudio = std::filesystem::path{};
 
-		if (std::filesystem::exists(imageFile)) {
+		std::error_code ea;
+		if (std::filesystem::exists(imageFile, ea)) {
 			manager->currentImage = imageFile;
 			Utils::addUNJUS(imageFile);
 		}
-		if (std::filesystem::exists(audioFile) && Manager::acceptableAudioFileExtension(audioFile)) {
+
+		std::error_code eb;
+		if (std::filesystem::exists(audioFile, eb) && Manager::acceptableAudioFileExtension(audioFile)) {
 			manager->currentAudio = audioFile;
 			manager->system->createSound(geode::utils::string::pathToString(audioFile).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 		}

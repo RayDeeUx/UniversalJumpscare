@@ -1,4 +1,6 @@
 # UniversalFoxyJumpscare Changelog
+## v1.2.0
+- Minor refactors.
 ## v1.2.0-beta.2
 - As expected, a crash happened. Silly me for not checking in on it sooner.
 ## v1.2.0-beta.1
