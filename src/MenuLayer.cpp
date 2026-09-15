@@ -7,8 +7,8 @@ using namespace geode::prelude;
 $on_game(Loaded) {
 	Manager* manager = Manager::get();
 
-	if (!Utils::modEnabled()) return true;
-	if (Utils::getUNJUS()) return true;
+	if (!Utils::modEnabled()) return;
+	if (Utils::getUNJUS()) return;
 
 	if (manager->randomizeJumpscares) {
 		auto iterator = Manager::pickRandomJumpscare(manager->jumpscares);
