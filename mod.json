@@ -207,7 +207,7 @@
 				"big-arrow-step": 50000,
 				"slider-step": 0
 			},
-			"enable-if": "jumpscareOnDeath"
+			"enable-if": "jumpscareOnClick"
 		},
 		"probabilityDenominatorDeathBased": {
 			"name": "Probability (Denominator)",
@@ -225,7 +225,7 @@
 				"big-arrow-step": 50000,
 				"slider-step": 0
 			},
-			"enable-if": "jumpscareOnDeath"
+			"enable-if": "jumpscareOnClick"
 		},
 		"random-timer-jumpscare-probability-header": {
 			"name": "Random Timer Jumpscare Probability",
