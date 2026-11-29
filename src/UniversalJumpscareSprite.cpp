@@ -1,4 +1,4 @@
-#include <prevter.imageplus/include/api.hpp>
+#include <prevter.imageplus/api.hpp>
 #include "UniversalJumpscareSprite.hpp"
 #include "Utils.hpp"
 
@@ -89,7 +89,7 @@ void UniversalJumpscareSprite::play(int jumpscare) {
 
 	std::error_code ec;
 	if (!manager->sound || !std::filesystem::exists(manager->currentAudio, ec)) {
-		if (Mod::get()->isLoggingEnabled()) log::info("manager->sound not found. if manager->currentAudio ({}) is NOT empty, report this.", geode::utils::string::pathToString(manager->currentAudio));
+		if (Mod::get()->isLoggingEnabled()) log::info("manager->sound not found. if manager->currentAudio ({}) is NOT empty, report this.", asp::fs::Path::fromStdPath(manager->currentAudio).string());
 		return;
 	}
 

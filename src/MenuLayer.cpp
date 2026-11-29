@@ -13,7 +13,7 @@ $on_game(Loaded) {
 	if (manager->randomizeJumpscares) {
 		auto iterator = Manager::pickRandomJumpscare(manager->jumpscares);
 		if (iterator == manager->jumpscares.end()) {
-			Utils::addUNJUS(Mod::get()->getSettingValue<std::filesystem::path>("jumpscareImage"));
+			Utils::addUNJUS(Mod::get()->getSettingValue<asp::fs::Path>("jumpscareImage").toStdPath().unwrapOr(std::filesystem::path{}));
 		} else {
 			const auto&[imageFile, audioFile] = *iterator;
 			manager->channel->stop();
@@ -31,7 +31,7 @@ $on_game(Loaded) {
 			std::error_code eb;
 			if (std::filesystem::exists(audioFile, eb) && Manager::acceptableAudioFileExtension(audioFile)) {
 				manager->currentAudio = audioFile;
-				manager->system->createSound(geode::utils::string::pathToString(audioFile).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
+				manager->system->createSound(asp::fs::Path::fromStdPath(audioFile).string().c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 			}
 			
 			if (originalSound) {
@@ -39,6 +39,6 @@ $on_game(Loaded) {
 			}
 		}
 	} else {
-		Utils::addUNJUS(Mod::get()->getSettingValue<std::filesystem::path>("jumpscareImage"));
+		Utils::addUNJUS(Mod::get()->getSettingValue<asp::fs::Path>("jumpscareImage").toStdPath().unwrapOr(std::filesystem::path{}));
 	}
 }

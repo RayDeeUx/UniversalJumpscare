@@ -8,6 +8,8 @@
 
 using namespace geode::prelude;
 
+#include <asp/fs/std.hpp>
+
 typedef std::unordered_map<std::string, std::filesystem::path> StemToPath;
 typedef std::unordered_map<std::filesystem::path, std::filesystem::path> ImageToOptionalAudio;
 
@@ -61,8 +63,8 @@ public:
 	float jumpscareFadeOutTime = .5f;
 	float jumpscareFadeOutDelay = .5;
 
-	const std::unordered_set<std::string_view> audioExtensions = {".mp3", ".wav", ".ogg", ".oga", ".flac"};
-	const std::unordered_set<std::string_view> imageExtensions = {".png", ".webp", ".gif", ".jpeg", ".jpg", ".apng", ".jxl", ".qoi"};
+	const std::unordered_set<std::string_view> audioExtensions = {"mp3", "wav", "ogg", "oga", "flac"};
+	const std::unordered_set<std::string_view> imageExtensions = {"png", "webp", "gif", "jpeg", "jpg", "apng", "jxl", "qoi"};
 	ImageToOptionalAudio jumpscares = {};
 	bool randomizeJumpscares = false;
 
@@ -147,22 +149,22 @@ public:
 	static bool acceptableAudioFileExtension(const std::filesystem::path& audioFile) {
 		std::error_code eb, ec;
 		if (!std::filesystem::exists(audioFile, eb) || std::filesystem::is_directory(audioFile, ec)) return false;
-		return instance->audioExtensions.contains(geode::utils::string::pathToString(audioFile.extension()));
+		return instance->audioExtensions.contains(asp::fs::Path::fromStdPath(audioFile).extension().value_or(""));
 	}
 
 	static bool acceptableImageFileExtension(const std::filesystem::path& imageFile) {
 		std::error_code eb, ec;
 		if (!std::filesystem::exists(imageFile, eb) || std::filesystem::is_directory(imageFile, ec)) return false;
-		return instance->imageExtensions.contains(geode::utils::string::pathToString(imageFile.extension()));
+		return instance->imageExtensions.contains(asp::fs::Path::fromStdPath(imageFile).extension().value_or(""));
 	}
 
 	static void loadOtherJumpscares() {
 		if (!instance->jumpscares.empty()) instance->jumpscares.clear();
-		Manager::loadJumpscaresFrom(Mod::get()->getSettingValue<std::filesystem::path>("jumpscaresFolder"), instance->jumpscares);
-		Manager::loadJumpscaresFrom(Mod::get()->getSettingValue<std::filesystem::path>("additionalJumpscaresFolder"), instance->jumpscares);
+		Manager::loadJumpscaresFrom(Mod::get()->getSettingValue<asp::fs::Path>("jumpscaresFolder").toStdPath().unwrapOr(std::filesystem::path{}), instance->jumpscares);
+		Manager::loadJumpscaresFrom(Mod::get()->getSettingValue<asp::fs::Path>("additionalJumpscaresFolder").toStdPath().unwrapOr(std::filesystem::path{}), instance->jumpscares);
 		for (const auto&[imageFile, audioFile] : instance->jumpscares) {
-			log::info("imageFile: {}", geode::utils::string::pathToString(imageFile));
-			log::info("audioFile: {}", geode::utils::string::pathToString(audioFile));
+			log::info("imageFile: {}", asp::fs::Path::fromStdPath(imageFile).string());
+			log::info("audioFile: {}", asp::fs::Path::fromStdPath(audioFile).string());
 		}
 	}
 
@@ -198,7 +200,7 @@ public:
 		for (const auto& subFile : std::filesystem::directory_iterator(dirEntry.path())) {
 			if (!std::filesystem::is_regular_file(subFile, eb)) continue;
 			const std::filesystem::path& subPath = subFile.path();
-			const std::string& stem = geode::utils::string::pathToString(subPath.stem());
+			const std::string& stem = std::string(asp::fs::Path::fromStdPath(subPath).stem().value_or(""));
 			if (!imageFound && stem == "jumpscare" && Manager::acceptableImageFileExtension(subPath)) {
 				imageFile = subPath;
 				imageFound = true;
@@ -233,7 +235,7 @@ public:
 			if (!std::filesystem::is_regular_file(entry, ee)) continue;
 
 			const auto path = entry.path();
-			const auto stem = geode::utils::string::pathToString(path.stem());
+			const auto stem = std::string(asp::fs::Path::fromStdPath(path).stem().value_or(""));
 
 			Manager::tryFindingCorrespondingFile(path, stem, knownImageFiles, knownAudioFiles, jumpscaresMap);
 		}
@@ -252,7 +254,7 @@ public:
 		for (const auto& stem : toRemove) knownImageFiles.erase(stem);
 
 		for (const auto& [stem, imagePath] : knownImageFiles) {
-			if (stem == "background" && geode::utils::string::pathToString(imagePath.extension()) == ".png" && geode::utils::string::endsWith(geode::utils::string::pathToString(imagePath.parent_path()), "weebify.jumpscare")) {
+			if (stem == "background" && asp::fs::Path::fromStdPath(imagePath).extension() == "png" && geode::utils::string::endsWith(asp::fs::Path::fromStdPath(imagePath.parent_path()).string(), "weebify.jumpscare")) {
 				continue;
 			}
 			if (std::filesystem::exists(imagePath, eh)) jumpscaresMap.emplace(imagePath, std::filesystem::path{});

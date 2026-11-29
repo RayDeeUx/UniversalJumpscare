@@ -1,4 +1,6 @@
 # UniversalFoxyJumpscare Changelog
+## v1.2.1
+- 2.2091 as a game update was a net negative.
 ## v1.2.0
 - Minor refactors.
 ## v1.2.0-beta.2

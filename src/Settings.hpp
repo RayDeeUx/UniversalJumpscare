@@ -41,8 +41,8 @@ public:
 		return false;
 	}
 	void onConfigDirButton(CCObject*) {
-		const std::filesystem::path& folder = Mod::get()->getSettingValue<std::filesystem::path>(m_settingKey);
-		if (std::filesystem::exists(folder)) file::openFolder(folder);
+		const asp::fs::Path& folder = Mod::get()->getSettingValue<asp::fs::Path>(m_settingKey);
+		if (folder.exists()) file::openFolder(folder);
 		else FLAlertLayer::create("Hold up!", "You don't have a folder set for this setting. Try again!", "I Understand")->show();
 	}
 	bool init(std::shared_ptr<MyButtonSettingV3> setting, float width) {

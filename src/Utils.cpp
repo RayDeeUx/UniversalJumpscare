@@ -1,4 +1,4 @@
-#include <prevter.imageplus/include/api.hpp>
+#include <prevter.imageplus/api.hpp>
 #include "Utils.hpp"
 
 using namespace geode::cocos;
@@ -69,7 +69,7 @@ namespace Utils {
 	void addUNJUS(const std::filesystem::path& imagePath) {
 		if (UniversalJumpscareSprite* unjus = Utils::getUNJUS(); unjus) return unjus->setVisible(true);
 		Manager::get()->currentImage = std::filesystem::path{};
-		UniversalJumpscareSprite* newSprite = UniversalJumpscareSprite::create(geode::utils::string::pathToString(imagePath).c_str());
+		UniversalJumpscareSprite* newSprite = UniversalJumpscareSprite::create(asp::fs::Path::fromStdPath(imagePath).string().c_str());
 		if (!newSprite) return log::info("UNJUS addition operation failed, node was not created properly");
 
 		Utils::setupUNJUS(newSprite);
@@ -109,8 +109,8 @@ namespace Utils {
 		FMOD::Sound* originalSound = Manager::get()->sound;
 
 		if (Mod::get()->isLoggingEnabled()) {
-			log::info("using imageFile: {}", geode::utils::string::pathToString(imageFile));
-			log::info("using audioFile: {}", geode::utils::string::pathToString(audioFile));
+			log::info("using imageFile: {}", asp::fs::Path::fromStdPath(imageFile).string());
+			log::info("using audioFile: {}", asp::fs::Path::fromStdPath(audioFile).string());
 		}
 
 		manager->currentImage = std::filesystem::path{};
@@ -125,7 +125,7 @@ namespace Utils {
 		std::error_code eb;
 		if (std::filesystem::exists(audioFile, eb) && Manager::acceptableAudioFileExtension(audioFile)) {
 			manager->currentAudio = audioFile;
-			manager->system->createSound(geode::utils::string::pathToString(audioFile).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
+			manager->system->createSound(asp::fs::Path::fromStdPath(audioFile).string().c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 		}
 		if (originalSound) originalSound->release();
 	}

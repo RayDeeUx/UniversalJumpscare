@@ -13,12 +13,12 @@ $on_mod(Loaded) {
 	Mod::get()->setLoggingEnabled(Mod::get()->getSettingValue<bool>("logging"));
 
 	std::error_code ea, eb, ec;
-	if (!std::filesystem::exists(Mod::get()->getConfigDir(), eb)) std::filesystem::create_directory(Mod::get()->getConfigDir(), ec);
+	if (!std::filesystem::exists(Mod::get()->getConfigDir().toStdPath().unwrapOr(std::filesystem::path{}), eb)) std::filesystem::create_directory(Mod::get()->getConfigDir().toStdPath().unwrapOr(std::filesystem::path{}), ec);
 
-	const std::filesystem::path& jumpscareAudio = Mod::get()->getSettingValue<std::filesystem::path>("jumpscareAudio");
+	const std::filesystem::path& jumpscareAudio = Mod::get()->getSettingValue<asp::fs::Path>("jumpscareAudio").toStdPath().unwrapOr(std::filesystem::path{});
 	if (std::filesystem::exists(jumpscareAudio, ea) && Manager::acceptableAudioFileExtension(jumpscareAudio)) {
 		manager->currentAudio = jumpscareAudio;
-		manager->system->createSound(geode::utils::string::pathToString(jumpscareAudio).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
+		manager->system->createSound(asp::fs::Path::fromStdPath(jumpscareAudio).string().c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 	}
 	manager->channel->setVolume(static_cast<float>(std::clamp<int>(static_cast<int>(Mod::get()->getSettingValue<int64_t>("jumpscareAudioVolume")), 0, 100)) / 100.f);
 
@@ -27,12 +27,13 @@ $on_mod(Loaded) {
 		if (!isEnabled && unjus) return Utils::removeUNJUS();
 		if (isEnabled && !unjus) return Utils::addUNJUS(Manager::get()->currentImage);
 	});
-	listenForSettingChanges<std::filesystem::path>("jumpscareImage", [](const std::filesystem::path& path) {
+	listenForSettingChanges<asp::fs::Path>("jumpscareImage", [](asp::fs::Path path) {
 		if (Manager::get()->randomizeJumpscares) return;
 		Utils::removeUNJUS();
-		if (!Manager::acceptableImageFileExtension(path)) return;
-		Manager::get()->currentImage = path;
-		Utils::addUNJUS(path);
+		const std::filesystem::path& stdPath = path.toStdPath().unwrapOr(std::filesystem::path{});
+		if (!Manager::acceptableImageFileExtension(stdPath)) return;
+		Manager::get()->currentImage = stdPath;
+		Utils::addUNJUS(stdPath);
 	});
 	listenForSettingChanges<int64_t>("probabilityNumeratorClickBased", [](const int64_t newNumeratorClickBased) {
 		Manager::calculateProbability(newNumeratorClickBased, Mod::get()->getSettingValue<int64_t>("probabilityDenominatorClickBased"), JumpscareType::GameplayClick);
@@ -70,16 +71,17 @@ $on_mod(Loaded) {
 	listenForSettingChanges<std::string>("visibilityInPlayLayer", [](const std::string& visibilityInPlayLayerNew) {
 		Manager::get()->visibilityInPlayLayer = geode::utils::string::toLower(visibilityInPlayLayerNew);
 	});
-	listenForSettingChanges<std::filesystem::path>("jumpscareAudio", [](const std::filesystem::path& jumpscareAudioNew) {
+	listenForSettingChanges<asp::fs::Path>("jumpscareAudio", [](asp::fs::Path jumpscareAudioNew) {
 		Manager* manager = Manager::get();
 		manager->channel->stop();
 		FMOD::Sound* originalSound = manager->sound;
 
 		manager->currentAudio = std::filesystem::path{};
+		const std::filesystem::path& jumpscareAudioNewSTD = jumpscareAudioNew.toStdPath().unwrapOr(std::filesystem::path{});
 
-		if (std::filesystem::exists(jumpscareAudioNew) && Manager::acceptableAudioFileExtension(jumpscareAudioNew)) {
-			manager->currentAudio = jumpscareAudioNew;
-			manager->system->createSound(geode::utils::string::pathToString(jumpscareAudioNew).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
+		if (jumpscareAudioNew.exists() && Manager::acceptableAudioFileExtension(jumpscareAudioNewSTD)) {
+			manager->currentAudio = jumpscareAudioNewSTD;
+			manager->system->createSound(jumpscareAudioNew.string().c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 		}
 		originalSound->release();
 	});
@@ -92,10 +94,10 @@ $on_mod(Loaded) {
 	listenForSettingChanges<double>("jumpscareFadeOutDelay", [](const double jumpscareFadeOutDelayNew) {
 		Manager::get()->jumpscareFadeOutDelay = std::clamp<float>(static_cast<float>(jumpscareFadeOutDelayNew), .0f, 15.f);
 	});
-	listenForSettingChanges<std::filesystem::path>("jumpscaresFolder", [](const std::filesystem::path&) {
+	listenForSettingChanges<asp::fs::Path>("jumpscaresFolder", [](asp::fs::Path) {
 		Manager::loadOtherJumpscares();
 	});
-	listenForSettingChanges<std::filesystem::path>("additionalJumpscaresFolder", [](const std::filesystem::path&) {
+	listenForSettingChanges<asp::fs::Path>("additionalJumpscaresFolder", [](asp::fs::Path) {
 		Manager::loadOtherJumpscares();
 	});
 	listenForSettingChanges<bool>("randomizeJumpscares", [](const bool randomizeJumpscares) {
@@ -108,7 +110,7 @@ $on_mod(Loaded) {
 			Utils::replaceUNJUS(unjus, Manager::get());
 		} else if (!randomizeJumpscares) {
 			Utils::removeUNJUS();
-			Utils::addUNJUS(Mod::get()->getSettingValue<std::filesystem::path>("jumpscareImage"));
+			Utils::addUNJUS(Mod::get()->getSettingValue<asp::fs::Path>("jumpscareImage").toStdPath().unwrapOr(std::filesystem::path{}));
 		}
 	});
 	listenForSettingChanges<bool>("jumpscareOnRandomTimer", [](const bool jumpscareOnRandomTimer) {
@@ -125,7 +127,7 @@ $on_mod(Loaded) {
 		if (!enabled) return;
 		Manager::loadOtherJumpscares();
 		if (!Manager::get()->randomizeJumpscares) {
-			Utils::addUNJUS(Mod::get()->getSettingValue<std::filesystem::path>("jumpscareImage"));
+			Utils::addUNJUS(Mod::get()->getSettingValue<asp::fs::Path>("jumpscareImage").toStdPath().unwrapOr(std::filesystem::path{}));
 		} else {
 			Utils::replaceUNJUS(nullptr, Manager::get());
 		}
