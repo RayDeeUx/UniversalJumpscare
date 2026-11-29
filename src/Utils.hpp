@@ -23,6 +23,7 @@ namespace Utils {
 	void addUNJUS(const std::filesystem::path& imagePath);
 	void removeUNJUS();
 	void replaceUNJUS(UniversalJumpscareSprite* unjus, Manager* manager);
+	void pickUNJUS();
 
 	void setUNJUSScale(UniversalJumpscareSprite* unjus);
 	void setupUNJUS(UniversalJumpscareSprite* unjus);

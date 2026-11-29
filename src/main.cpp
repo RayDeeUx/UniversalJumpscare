@@ -5,6 +5,16 @@
 
 using namespace geode::prelude;
 
+$on_game(TexturesUnloaded) {
+	Manager::get()->unjus = nullptr;
+	Manager::get()->jumpscares.clear();
+	Manager::loadStuff();
+}
+
+$on_game(TexturesLoaded) {
+	if (Manager::get()->calledAlready) Utils::pickUNJUS();
+}
+
 $on_mod(Loaded) {
 	(void) Mod::get()->registerCustomSettingType("jumpscaresfolder", &MyButtonSettingV3::parse);
 	(void) Mod::get()->registerCustomSettingType("additionaljumpscaresfolder", &MyButtonSettingV3::parse);
